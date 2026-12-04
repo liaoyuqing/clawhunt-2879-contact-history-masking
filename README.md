@@ -38,7 +38,21 @@ wechat_unionid is digest-only (DIGEST_ONLY_FIELDS).
 | record_wechat_bind | event | reason=wechat_bind, actor_type=service |
 | record_wechat_unbind | event | reason=wechat_unbind, actor_type=service |
 | handover_primary | event | one record per contact, reason=primary_handover, shared operation_id |
-| merge_contacts | merge | one record on the survivor and one on the merged contact, shared operation_id |
+| merge_contacts | event | reason=contact_merge, one record on the survivor and one on the merged contact, shared operation_id |
+
+All four service events (bind, unbind, handover, merge) use action=event; the
+reason code is what tells them apart.
+
+## Safety guards
+
+* record_change rejects any reason outside ALLOWED_REASONS (wechat_bind,
+  wechat_unbind, primary_handover, contact_merge) with HistoryError; reason is
+  never free text.
+* sanitize_snapshot accepts a mapping only, projects TRACKED_FIELDS, and rejects
+  nested values, non-scalars and strings longer than 512 characters with
+  HistoryError before anything is flushed.
+* after masking, validate_envelope re-checks every sensitive envelope on read;
+  a bare value makes the endpoint fail closed with 500.
 
 ## Stored shape
 
@@ -93,9 +107,10 @@ fails before the server binds a port.
 
     python -m pytest -v
 
-87 passed, 1 skipped on SQLite (the skipped one asks PostgreSQL to render a
-whole row as text). Against PostgreSQL 16 the same suite reports 88 passed.
-Exit code 0 in both cases.
+PostgreSQL 16.16 is the acceptance baseline: point TEST_DATABASE_URL at it and
+the suite reports 91 passed (exit 0). SQLite reports 90 passed, 1 skipped (the
+skipped one asks PostgreSQL to render a whole row as text) and is only a
+no-database quick loop, not acceptance evidence.
 
 ## Negative controls
 

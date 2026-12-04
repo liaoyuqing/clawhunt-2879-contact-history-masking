@@ -26,7 +26,6 @@ ACTION_UPDATE = "update"
 ACTION_DELETE = "delete"
 ACTION_RESTORE = "restore"
 ACTION_EVENT = "event"
-ACTION_MERGE = "merge"
 
 SUPPORTED_ACTIONS = (
     ACTION_CREATE,
@@ -34,13 +33,21 @@ SUPPORTED_ACTIONS = (
     ACTION_DELETE,
     ACTION_RESTORE,
     ACTION_EVENT,
-    ACTION_MERGE,
 )
 
 REASON_WECHAT_BIND = "wechat_bind"
 REASON_WECHAT_UNBIND = "wechat_unbind"
 REASON_PRIMARY_HANDOVER = "primary_handover"
 REASON_CONTACT_MERGE = "contact_merge"
+
+ALLOWED_REASONS = frozenset(
+    (
+        REASON_WECHAT_BIND,
+        REASON_WECHAT_UNBIND,
+        REASON_PRIMARY_HANDOVER,
+        REASON_CONTACT_MERGE,
+    )
+)
 
 ACTOR_TYPE_USER = "user"
 ACTOR_TYPE_SERVICE = "service"

@@ -92,7 +92,7 @@ def test_merge_writes_two_records_sharing_one_operation_id(session, make_contact
     assert {row.operation_id for row in rows} == {rows[0].operation_id}
     assert rows[0].operation_id is not None
     assert {row.reason for row in rows} == {REASON_CONTACT_MERGE}
-    assert {row.action for row in rows} == {"merge"}
+    assert {row.action for row in rows} == {"event"}
     assert merged.deleted_at is not None
     assert merged.wechat_bind_status == "merged"
     assert survivor.wechat_unionid == UNIONID

@@ -3,8 +3,8 @@ MUTATION ACTIVE: every second merge record drops its operation_id
 ================================== FAILURES ===================================
 ___________ test_merge_writes_two_records_sharing_one_operation_id ____________
 
-session = <sqlalchemy.orm.session.Session object at 0x000001CBD049D710>
-make_contact = <function make_contact.<locals>._make at 0x000001CBD04E3100>
+session = <sqlalchemy.orm.session.Session object at 0x000002893AD5D310>
+make_contact = <function make_contact.<locals>._make at 0x000002893AD671A0>
 
     def test_merge_writes_two_records_sharing_one_operation_id(session, make_contact):
         survivor = make_contact(name="Li Ming", wechat_bind_status="unbound")
@@ -20,7 +20,7 @@ make_contact = <function make_contact.<locals>._make at 0x000001CBD04E3100>
         assert len(rows) == 2
         assert {row.object_id for row in rows} == {survivor.id, merged.id}
 >       assert {row.operation_id for row in rows} == {rows[0].operation_id}
-E       AssertionError: assert {None, UUID('...94742cbbc21')} == {UUID('42e184...94742cbbc21')}
+E       AssertionError: assert {None, UUID('...fa401413f52')} == {UUID('8e4159...fa401413f52')}
 E         
 E         Extra items in the left set:
 E         None
@@ -29,8 +29,8 @@ E         Use -v to get more diff
 tests\test_events.py:92: AssertionError
 ______________ test_all_four_write_points_share_one_operation_id ______________
 
-session = <sqlalchemy.orm.session.Session object at 0x000001CBD05D0810>
-make_contact = <function make_contact.<locals>._make at 0x000001CBD05745E0>
+session = <sqlalchemy.orm.session.Session object at 0x000002893ADA18D0>
+make_contact = <function make_contact.<locals>._make at 0x000002893ADF62A0>
 
     def test_all_four_write_points_share_one_operation_id(session, make_contact):
         operation = uuid.uuid4()
@@ -56,7 +56,7 @@ make_contact = <function make_contact.<locals>._make at 0x000001CBD05745E0>
         ]
 >       assert len(stamped) == 6
 E       assert 5 == 6
-E        +  where 5 = len([<app.models.CrmChangeLog object at 0x000001CBD1677010>, <app.models.CrmChangeLog object at 0x000001CBD1682550>, <app....82350>, <app.models.CrmChangeLog object at 0x000001CBD1682450>, <app.models.CrmChangeLog object at 0x000001CBD1682410>])
+E        +  where 5 = len([<app.models.CrmChangeLog object at 0x000002893AE53550>, <app.models.CrmChangeLog object at 0x000002893AE12390>, <app....02250>, <app.models.CrmChangeLog object at 0x000002893BF02390>, <app.models.CrmChangeLog object at 0x000002893BF024D0>])
 
 tests\test_events.py:145: AssertionError
 ============================== warnings summary ===============================
@@ -68,4 +68,4 @@ C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:4
 =========================== short test summary info ===========================
 FAILED tests/test_events.py::test_merge_writes_two_records_sharing_one_operation_id
 FAILED tests/test_events.py::test_all_four_write_points_share_one_operation_id
-2 failed, 8 passed, 1 warning in 0.60s
+2 failed, 8 passed, 1 warning in 0.73s

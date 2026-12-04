@@ -26,6 +26,7 @@ EMAIL_MASK = "***"
 DIGEST_ALGORITHM = "hmac-sha256"
 DIGEST_HEX_LENGTH = 64
 UNMASKABLE = "****"
+STRING_VALUE_LIMIT = 512
 
 
 class UnsafeHistoryValue(ValueError):
@@ -122,21 +123,41 @@ def json_scalar(value):
     return str(value)
 
 
+def _checked_scalar(field: str, value):
+    """Reject nested or oversized values before they reach the change log."""
+    from app.history import HistoryError  # local import: history imports masking
+
+    if value is None or isinstance(value, bool) or isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        if len(value) > STRING_VALUE_LIMIT:
+            raise HistoryError(
+                "history value for " + str(field) + " exceeds "
+                + str(STRING_VALUE_LIMIT) + " characters"
+            )
+        return value
+    if isinstance(value, (uuid.UUID, datetime, date)):
+        return json_scalar(value)
+    raise HistoryError("history value for " + str(field) + " must be a scalar")
+
+
 def sanitize_snapshot(snapshot, key: bytes):
     """Project a raw contact snapshot onto the tracked fields and mask it."""
     if snapshot is None:
         return None
     if not isinstance(snapshot, dict):
-        raise TypeError("history snapshot must be a mapping or None")
+        from app.history import HistoryError
+
+        raise HistoryError("history snapshot must be a mapping or None")
     projected = {}
     for field in TRACKED_FIELDS:
         if field not in snapshot:
             continue
-        value = snapshot[field]
+        value = _checked_scalar(field, snapshot[field])
         if field in SENSITIVE_FIELDS:
             projected[field] = summarize_sensitive(field, value, key)
         else:
-            projected[field] = json_scalar(value)
+            projected[field] = value
     return projected
 
 

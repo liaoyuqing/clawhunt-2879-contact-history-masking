@@ -20,6 +20,7 @@ from app.models import CrmChangeLog, as_utc, utcnow
 from app.tracking import (
     ACTOR_TYPE_SERVICE,
     ACTOR_TYPE_USER,
+    ALLOWED_REASONS,
     SUPPORTED_ACTIONS,
     SUPPORTED_ACTOR_TYPES,
     SUPPORTED_OBJECT_TYPES,
@@ -107,6 +108,8 @@ def record_change(
         raise HistoryError("unsupported object type: " + str(object_type))
     if action not in SUPPORTED_ACTIONS:
         raise HistoryError("unsupported action: " + str(action))
+    if reason is not None and reason not in ALLOWED_REASONS:
+        raise HistoryError("unsupported history reason: " + str(reason))
     key = config.get_history_key()
     actor_id, actor_type = normalize_actor(actor)
     org_id = _org_id_from(before, after, session)

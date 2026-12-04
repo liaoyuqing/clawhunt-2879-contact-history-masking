@@ -13,7 +13,6 @@ from app.models import utcnow
 from app.service import snapshot_contact
 from app.tracking import (
     ACTION_EVENT,
-    ACTION_MERGE,
     MEMBER_IDENTITY_MEMBER,
     MEMBER_IDENTITY_PRIMARY,
     OBJECT_TYPE_CONTACT,
@@ -178,7 +177,7 @@ def merge_contacts(
             session,
             OBJECT_TYPE_CONTACT,
             survivor.id,
-            ACTION_MERGE,
+            ACTION_EVENT,
             survivor_before,
             snapshot_contact(survivor),
             actor,
@@ -189,7 +188,7 @@ def merge_contacts(
             session,
             OBJECT_TYPE_CONTACT,
             merged.id,
-            ACTION_MERGE,
+            ACTION_EVENT,
             merged_before,
             snapshot_contact(merged),
             actor,

@@ -24,4 +24,4 @@ C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:4
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: E:\AI接单\Clawhunt-4\delivery\work\2879\repo\docs\checks\junit\ac4.xml -
-======================== 7 passed, 1 warning in 1.58s =========================
+======================== 7 passed, 1 warning in 0.44s =========================

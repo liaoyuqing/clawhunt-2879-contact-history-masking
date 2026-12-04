@@ -130,6 +130,53 @@ def test_email_address_is_rejected_as_actor(session, make_contact):
     assert history_rows(session) == []
 
 
+def test_reason_outside_the_allowed_codes_is_rejected(session, make_contact):
+    contact = make_contact()
+    with pytest.raises(history.HistoryError) as caught:
+        history.record_change(
+            session,
+            "crm_contact",
+            contact.id,
+            "update",
+            {},
+            {},
+            ACTOR_ID,
+            reason="manual cleanup",
+        )
+    assert "unsupported history reason" in str(caught.value)
+    assert history_rows(session) == []
+
+
+def test_nested_snapshot_value_is_rejected(session, make_contact):
+    contact = make_contact()
+    with pytest.raises(history.HistoryError) as caught:
+        history.record_change(
+            session,
+            "crm_contact",
+            contact.id,
+            "update",
+            {"name": {"first": "Li"}},
+            None,
+            ACTOR_ID,
+        )
+    assert "must be a scalar" in str(caught.value)
+
+
+def test_overlong_snapshot_value_is_rejected(session, make_contact):
+    contact = make_contact()
+    with pytest.raises(history.HistoryError) as caught:
+        history.record_change(
+            session,
+            "crm_contact",
+            contact.id,
+            "update",
+            None,
+            {"title": "x" * 513},
+            ACTOR_ID,
+        )
+    assert "exceeds 512 characters" in str(caught.value)
+
+
 def test_org_id_is_taken_from_the_snapshot(session, make_contact):
     contact = make_contact()
     row = history.record_change(
