@@ -19,6 +19,7 @@ FILES = (
     ("AC2", "ac2.xml", "docs/checks/pytest-ac2.log"),
     ("AC3", "ac3.xml", "docs/checks/pytest-ac3.log"),
     ("AC4", "ac4.xml", "docs/checks/pytest-ac4.log"),
+    ("AC5", "ac5.xml", "docs/checks/pytest-ac5.log"),
     ("SUITE-SQLITE", "suite-sqlite.xml", "docs/checks/pytest-full-sqlite.log"),
     ("SUITE-PG16", "suite-pg16.xml", "docs/checks/pytest-full-pg16.log"),
 )

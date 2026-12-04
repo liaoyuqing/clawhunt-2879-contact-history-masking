@@ -103,11 +103,14 @@ The leak checks are proved to fail on purpose, so they are not tautologies:
 
     python -m pytest tests/test_ac1_plaintext.py -q -p tests.mutation.leak_masking_mutation
     python -m pytest tests/test_ac3_startup.py -q -p tests.mutation.skip_key_mutation
+    python -m pytest tests/test_events.py -q -p tests.mutation.drop_merge_operation
 
 The first run must report 6 failed (masking replaced by a passthrough), the
-second must report 2 failed (a default digest key invented). Both exit 1.
-Recorded output is in docs/checks/mutation-masking-disabled.log and
-docs/checks/mutation-key-check-removed.log.
+second must report 2 failed (a default digest key invented), the third must
+report 2 failed (the second merge record loses its operation id). All exit 1.
+Recorded output is in docs/checks/mutation-masking-disabled.log,
+docs/checks/mutation-key-check-removed.log and
+docs/checks/mutation-merge-operation.log.
 
 To run it against PostgreSQL 16:
 

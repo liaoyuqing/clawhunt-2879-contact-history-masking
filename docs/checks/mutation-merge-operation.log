@@ -1,0 +1,71 @@
+MUTATION ACTIVE: every second merge record drops its operation_id
+...F.F....                                                               [100%]
+================================== FAILURES ===================================
+___________ test_merge_writes_two_records_sharing_one_operation_id ____________
+
+session = <sqlalchemy.orm.session.Session object at 0x000001CBD049D710>
+make_contact = <function make_contact.<locals>._make at 0x000001CBD04E3100>
+
+    def test_merge_writes_two_records_sharing_one_operation_id(session, make_contact):
+        survivor = make_contact(name="Li Ming", wechat_bind_status="unbound")
+        merged = make_contact(
+            name="Li Ming (old card)",
+            wechat_bind_status="bound",
+            wechat_unionid=UNIONID,
+            member_identity=MEMBER_IDENTITY_MEMBER,
+        )
+        rows = merge_contacts(session, survivor, merged, actor_id=ACTOR_ID)
+        session.commit()
+    
+        assert len(rows) == 2
+        assert {row.object_id for row in rows} == {survivor.id, merged.id}
+>       assert {row.operation_id for row in rows} == {rows[0].operation_id}
+E       AssertionError: assert {None, UUID('...94742cbbc21')} == {UUID('42e184...94742cbbc21')}
+E         
+E         Extra items in the left set:
+E         None
+E         Use -v to get more diff
+
+tests\test_events.py:92: AssertionError
+______________ test_all_four_write_points_share_one_operation_id ______________
+
+session = <sqlalchemy.orm.session.Session object at 0x000001CBD05D0810>
+make_contact = <function make_contact.<locals>._make at 0x000001CBD05745E0>
+
+    def test_all_four_write_points_share_one_operation_id(session, make_contact):
+        operation = uuid.uuid4()
+        outgoing = make_contact(
+            member_identity=MEMBER_IDENTITY_PRIMARY, is_primary=True, name="Li Ming"
+        )
+        incoming = make_contact(name="Wang Fang", member_identity=MEMBER_IDENTITY_MEMBER)
+        third = make_contact(name="Zhao Lei")
+        fourth = make_contact(name="Sun Qi")
+    
+        record_wechat_bind(session, third, ACTOR_ID, UNIONID, operation_id=operation)
+        record_wechat_unbind(session, third, ACTOR_ID, operation_id=operation)
+        handover_primary(
+            session, outgoing, incoming, actor_id=ACTOR_ID, operation_id=operation
+        )
+        merge_contacts(session, third, fourth, actor_id=ACTOR_ID, operation_id=operation)
+        session.commit()
+    
+        stamped = [
+            row
+            for row in history_rows(session)
+            if row.operation_id == operation
+        ]
+>       assert len(stamped) == 6
+E       assert 5 == 6
+E        +  where 5 = len([<app.models.CrmChangeLog object at 0x000001CBD1677010>, <app.models.CrmChangeLog object at 0x000001CBD1682550>, <app....82350>, <app.models.CrmChangeLog object at 0x000001CBD1682450>, <app.models.CrmChangeLog object at 0x000001CBD1682410>])
+
+tests\test_events.py:145: AssertionError
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_events.py::test_merge_writes_two_records_sharing_one_operation_id
+FAILED tests/test_events.py::test_all_four_write_points_share_one_operation_id
+2 failed, 8 passed, 1 warning in 0.60s

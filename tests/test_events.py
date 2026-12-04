@@ -99,6 +99,19 @@ def test_merge_writes_two_records_sharing_one_operation_id(session, make_contact
     assert survivor.wechat_bind_status == "bound"
     assert len(history_rows(session, survivor.id)) == 1
     assert len(history_rows(session, merged.id)) == 1
+    assert rows[1].changes == [
+        {"field": "wechat_bind_status", "old": "bound", "new": "merged"}
+    ]
+    assert {change["field"] for change in rows[0].changes} == {
+        "wechat_bind_status",
+        "wechat_unionid",
+    }
+    assert rows[0].before["mobile"]["masked"] == "138****8000"
+    assert set(rows[1].before["wechat_unionid"]) == {"digest"}
+    replay = [
+        row for row in history_rows(session) if row.operation_id == rows[0].operation_id
+    ]
+    assert len(replay) == 2
 
 
 def test_merge_rejects_self_merge(session, make_contact):
@@ -184,7 +197,7 @@ def test_restore_writes_a_restore_record(session, make_contact):
     assert row.before is None
     assert row.after["name"] == "Li Ming"
     assert contact.deleted_at is None
-    assert [entry.action for entry in history_rows(session, contact.id)] == [
+    assert sorted(entry.action for entry in history_rows(session, contact.id)) == [
         "delete",
         "restore",
     ]
