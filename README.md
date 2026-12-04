@@ -50,7 +50,8 @@ reason code is what tells them apart.
   never free text.
 * sanitize_snapshot accepts a mapping only, projects TRACKED_FIELDS, and rejects
   nested values, non-scalars and strings longer than 512 characters with
-  HistoryError before anything is flushed.
+  HistoryError before anything is flushed. A whole snapshot larger than 64 KiB
+  (UTF-8 JSON) is rejected the same way, so a caller cannot inflate the column.
 * after masking, validate_envelope re-checks every sensitive envelope on read;
   a bare value makes the endpoint fail closed with 500.
 
@@ -108,7 +109,7 @@ fails before the server binds a port.
     python -m pytest -v
 
 PostgreSQL 16.16 is the acceptance baseline: point TEST_DATABASE_URL at it and
-the suite reports 91 passed (exit 0). SQLite reports 90 passed, 1 skipped (the
+the suite reports 93 passed (exit 0). SQLite reports 92 passed, 1 skipped (the
 skipped one asks PostgreSQL to render a whole row as text) and is only a
 no-database quick loop, not acceptance evidence.
 

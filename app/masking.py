@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import uuid
 from datetime import date, datetime
 
@@ -27,6 +28,7 @@ DIGEST_ALGORITHM = "hmac-sha256"
 DIGEST_HEX_LENGTH = 64
 UNMASKABLE = "****"
 STRING_VALUE_LIMIT = 512
+MAX_SNAPSHOT_BYTES = 65536
 
 
 class UnsafeHistoryValue(ValueError):
@@ -141,6 +143,14 @@ def _checked_scalar(field: str, value):
     raise HistoryError("history value for " + str(field) + " must be a scalar")
 
 
+def snapshot_size(snapshot) -> int:
+    """UTF-8 bytes of the JSON form, used for the whole-snapshot cap."""
+    encoded = json.dumps(
+        snapshot, default=str, ensure_ascii=False, sort_keys=True
+    ).encode("utf-8")
+    return len(encoded)
+
+
 def sanitize_snapshot(snapshot, key: bytes):
     """Project a raw contact snapshot onto the tracked fields and mask it."""
     if snapshot is None:
@@ -149,6 +159,12 @@ def sanitize_snapshot(snapshot, key: bytes):
         from app.history import HistoryError
 
         raise HistoryError("history snapshot must be a mapping or None")
+    if snapshot_size(snapshot) > MAX_SNAPSHOT_BYTES:
+        from app.history import HistoryError
+
+        raise HistoryError(
+            "history snapshot exceeds " + str(MAX_SNAPSHOT_BYTES) + " bytes"
+        )
     projected = {}
     for field in TRACKED_FIELDS:
         if field not in snapshot:

@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from app import config, history
+from app import config, history, masking
 from tests.helpers import history_rows
 from tests.support import (
     ACTOR_ID,
@@ -175,6 +175,42 @@ def test_overlong_snapshot_value_is_rejected(session, make_contact):
             ACTOR_ID,
         )
     assert "exceeds 512 characters" in str(caught.value)
+
+
+def test_snapshot_just_below_the_size_cap_is_accepted(session, make_contact):
+    contact = make_contact()
+    filler = {"pad" + str(i): "x" * 500 for i in range(110)}
+    snapshot = dict(filler, name="Li Ming")
+    assert masking.snapshot_size(snapshot) <= masking.MAX_SNAPSHOT_BYTES
+    row = history.record_change(
+        session,
+        "crm_contact",
+        contact.id,
+        "update",
+        None,
+        snapshot,
+        ACTOR_ID,
+    )
+    session.commit()
+    assert row.after == {"name": "Li Ming"}
+
+
+def test_snapshot_above_the_size_cap_is_rejected_without_a_row(session, make_contact):
+    contact = make_contact()
+    oversized = {"pad" + str(i): "x" * 400 for i in range(200)}
+    assert masking.snapshot_size(oversized) > masking.MAX_SNAPSHOT_BYTES
+    with pytest.raises(history.HistoryError) as caught:
+        history.record_change(
+            session,
+            "crm_contact",
+            contact.id,
+            "update",
+            oversized,
+            None,
+            ACTOR_ID,
+        )
+    assert "65536" in str(caught.value)
+    assert history_rows(session) == []
 
 
 def test_org_id_is_taken_from_the_snapshot(session, make_contact):
