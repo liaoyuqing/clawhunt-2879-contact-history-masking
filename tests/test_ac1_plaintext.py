@@ -8,8 +8,9 @@ import json
 import pytest
 
 from app import history
+from app.events import record_wechat_bind
 from app.service import create_contact, update_contact, update_mobile
-from app.tracking import TRACKED_FIELDS
+from app.tracking import ALLOWED_REASONS, TRACKED_FIELDS
 from tests.helpers import (
     dump_history_text,
     dump_history_text_native,
@@ -95,10 +96,18 @@ def test_mobile_change_stores_masked_old_and_new_with_digests(session):
 
 def test_full_table_scan_finds_no_plaintext(session):
     contact = seed_contact_with_history(session)
-    assert table_count(session) >= 2
+    record_wechat_bind(session, contact, ACTOR_ID, UNIONID)
+    session.commit()
+    assert table_count(session) >= 3
     blob = dump_history_text(session)
 
+    rows = history_rows(session)
+    reasons = {row.reason for row in rows if row.reason}
+    assert reasons, "seeded history should carry a reason"
+    assert reasons.issubset(set(ALLOWED_REASONS)), "reason must be a fixed code"
+    assert all(reason in blob for reason in reasons), "scan must include the reason column"
     assert find_needles(blob, PLAINTEXT_NEEDLES) == []
+    assert find_needles(" ".join(sorted(reasons)), PLAINTEXT_NEEDLES) == []
     hits = [marker for marker in MASKED_MARKERS if marker in blob]
     assert hits == list(MASKED_MARKERS), "scan must see the masked values"
     assert str(contact.id) in blob

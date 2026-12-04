@@ -111,4 +111,4 @@ C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:4
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: E:\AI接单\Clawhunt-4\delivery\work\2879\repo\docs\checks\junit\suite-sqlite.xml -
-================== 92 passed, 1 skipped, 1 warning in 10.96s ==================
+================== 92 passed, 1 skipped, 1 warning in 9.80s ===================
